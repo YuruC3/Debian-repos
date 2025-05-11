@@ -1,0 +1,97 @@
+{
+  "aliases": {
+    "alias": {
+
+      "19a5bc81-a08d-4b1e-9368-cd7c5a92a447": {
+        "enabled": "1",
+        "name": "RFC1918",
+        "type": "network",
+        "path_expression": "",
+        "proto": "",
+        "interface": "",
+        "counters": "0",
+        "updatefreq": "",
+        "content": "10.0.0.0/8\n172.16.0.0/12\n192.168.0.0/16",
+        "password": "",
+        "username": "",
+        "authtype": "",
+        "categories": "",
+        "current_items": "3",
+        "last_updated": "2024-11-07T15:05:47.481822",
+        "description": ""
+      },
+      "b5c3e490-2222-4e5a-98aa-fb3cf07d1fff": {
+        "enabled": "1",
+        "name": "CloudflareV4",
+        "type": "urltable",
+        "path_expression": "",
+        "proto": "",
+        "interface": "",
+        "counters": "0",
+        "updatefreq": "1",
+        "content": "https://www.cloudflare.com/ips-v4/",
+        "password": "",
+        "username": "",
+        "authtype": "",
+        "categories": "",
+        "current_items": "15",
+        "last_updated": "2024-11-07T18:30:34.207147",
+        "description": "Cloudflare servers for proxying IPv4"
+      },
+      "67f72dc5-960b-437c-b774-b6bc006dc6d5": {
+        "enabled": "1",
+        "name": "CloudflareV6",
+        "type": "urltable",
+        "path_expression": "",
+        "proto": "",
+        "interface": "",
+        "counters": "0",
+        "updatefreq": "1",
+        "content": "https://www.cloudflare.com/ips-v6/",
+        "password": "",
+        "username": "",
+        "authtype": "",
+        "categories": "",
+        "current_items": "7",
+        "last_updated": "2024-11-07T18:30:34.431479",
+        "description": "Cloudflare servers for proxying IPv6"
+      },
+      "dc901506-ff81-406e-bbed-a43g009588ba": {
+        "enabled": "1",
+        "name": "AptUpdateV4",
+        "type": "urltable",
+        "path_expression": "",
+        "proto": "",
+        "interface": "",
+        "counters": "0",
+        "updatefreq": "1",
+        "content": "https://tea.shupogaki.org/YuruC3/Debain-repos/raw/branch/main/MirrorListV4",
+        "password": "",
+        "username": "",
+        "authtype": "",
+        "categories": "",
+        "current_items": "",
+        "last_updated": "",
+        "description": ""
+      },
+      "dc901506-ff81-406e-bbed-a43c009588ba": {
+        "enabled": "1",
+        "name": "AptUpdateV6",
+        "type": "urltable",
+        "path_expression": "",
+        "proto": "",
+        "interface": "",
+        "counters": "0",
+        "updatefreq": "1",
+        "content": "https://tea.shupogaki.org/YuruC3/Debain-repos/raw/branch/main/MirrorListV6",
+        "password": "",
+        "username": "",
+        "authtype": "",
+        "categories": "",
+        "current_items": "",
+        "last_updated": "",
+        "description": ""
+      }
+    }
+  }
+}
