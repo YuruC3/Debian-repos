@@ -1,3 +1,3 @@
 # A list of EU and American Debian mirror URLs
 
-I'll propably set some scraping script up that would update that list like once per day. 
+It scrapes URL's of debian mirrors for later use in opnsense as an alias that ony allows access to debian repositories

@@ -4,7 +4,7 @@ from whatDomain import *
 
 
 if os.environ["DEBMIRRORURL"]:
-    DEBMIRRORURL = str(os.environ["DEBMIRRORURL"])
+    DEBMIRRORURL = os.environ["DEBMIRRORURL"]
 else:
     DEBMIRRORURL = "https://www.debian.org/mirror/list"
 
@@ -142,6 +142,7 @@ def LeJob():
                             # print(ip)
 
                             fW.write(ip + "/128" + "\n")
+
 
 
 LeJob()
