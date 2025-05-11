@@ -8,7 +8,7 @@ on:
 jobs:
   smth:
     name: idk something
-    runs-on: [ubuntu-latest, amd64]
+    runs-on: [ubuntu-latest, aarch64]
     env:
       - IMAGE_NAME: somename
       steps:
