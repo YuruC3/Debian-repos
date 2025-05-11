@@ -4,6 +4,15 @@ from whatDomain import *
 
 
 DEBSECURITYURL = ["https://security.debian.org/debian-security/"]
+EXTRASURL = ["https://download.docker.com/linux/debian/", 
+            # Double just to be sure. Even though they point to the same IP
+            "http://download.proxmox.com/debian/", 
+            "https://enterprise.proxmox.com/debian/pve/",
+            # That's for nvidia docker toolkit something something
+            # stuff that makes containers use nvenc and shit
+            "https://nvidia.github.io/libnvidia-container/stable/deb/",
+            "https://nvidia.github.io/libnvidia-container/experimental/deb/"]
+
 DEBMIRRORURL = "https://www.debian.org/mirror/list"
 IPv4FILE = "../MirrorListV4"
 IPv6FILE = "../MirrorListV6"
@@ -21,7 +30,7 @@ target_countries = set([
     "Argentina", "Brazil", "Canada", "Chile", "Colombia", "Costa Rica", "Ecuador",
     "Mexico", "Peru", "United States", "Uruguay", "Venezuela",
     # Others
-    "Security"
+    "Security", "Extras"
 ])
 
 
@@ -84,6 +93,7 @@ def sanitizeUrlsGodWhatTheFuckIsThis(SoupInput: BeautifulSoup):
                     outMirrorDict[current_country].append(url)
 
     outMirrorDict.update({"Security": DEBSECURITYURL})
+    outMirrorDict.update({"Extras": EXTRASURL})
 
     return outMirrorDict
 
