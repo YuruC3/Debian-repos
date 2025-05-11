@@ -1,6 +1,5 @@
 import requests, schedule, time
 from bs4 import BeautifulSoup
-from collections import defaultdict
 from whatDomain import *
 
 DEBMIRRORURL = "https://www.debian.org/mirror/list"
