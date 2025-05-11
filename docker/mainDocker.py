@@ -8,8 +8,8 @@ if os.environ["DEBMIRRORURL"]:
 else:
     DEBMIRRORURL = "https://www.debian.org/mirror/list"
 
-IPv4FILE = "./MirrorListV4"
-IPv6FILE = "./MirrorListV6"
+IPv4FILE = "/etc/debmirror/MirrorListV4"
+IPv6FILE = "/etc/debmirror/MirrorListV6"
 
 
 # Define EU and American countries
@@ -146,3 +146,5 @@ def LeJob():
 
 
 LeJob()
+
+print("Done")
