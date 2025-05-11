@@ -7,5 +7,6 @@ services:
     image: DebMirrorLists:V1
     environment:
       - DEBMIRRORURL=https://www.debian.org/mirror/list
+      - GITEA_TOKEN=<CHANGE_ME>
     restart: unless-stopped
     privileged: false
