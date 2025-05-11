@@ -10,7 +10,7 @@ jobs:
     name: idk something
     runs-on: [ubuntu-latest, aarch64]
     env:
-      - IMAGE_NAME: somename
+      IMAGE_NAME: somename
       steps:
       - name: Check out code
         uses: actions/checkout@main
