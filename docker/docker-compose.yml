@@ -4,7 +4,7 @@ services:
   debmirup:
     container_name: Debian_Mirrors_Updater
     build: ./
-    image: debmirrorupd:V1
+    image: debmirrorupd:V1.1
     environment:
       - DEBMIRRORURL=https://www.debian.org/mirror/list
       - GITEA_TOKEN=<CHANGE_ME>

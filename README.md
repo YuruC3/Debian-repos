@@ -4,6 +4,7 @@ It scrapes URL's of debian mirrors for later use in opnsense as an alias that on
 
 I'll be trying to maintain up to date list, aka just run a docker container and forget about it propably.
 
+Also includes IPs for security.debian.org 
 
 ## Run at home 
 

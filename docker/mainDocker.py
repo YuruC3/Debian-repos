@@ -8,11 +8,12 @@ if os.environ["DEBMIRRORURL"]:
 else:
     DEBMIRRORURL = "https://www.debian.org/mirror/list"
 
+DEBSECURITYURL = ["https://security.debian.org/debian-security/"]
 IPv4FILE = "/etc/debmirror/MirrorListV4"
 IPv6FILE = "/etc/debmirror/MirrorListV6"
 
 
-# Define EU and American countries
+# Define EU and American countries as well as Security for security updates
 target_countries = set([
     # Europe
     "Austria", "Belgium", "Bulgaria", "Croatia", "Czech Republic", "Denmark",
@@ -22,7 +23,9 @@ target_countries = set([
     "United Kingdom", "Moldova",
     # America
     "Argentina", "Brazil", "Canada", "Chile", "Colombia", "Costa Rica", "Ecuador",
-    "Mexico", "Peru", "United States", "Uruguay", "Venezuela"
+    "Mexico", "Peru", "United States", "Uruguay", "Venezuela",
+    # Others
+    "Security"
 ])
 
 
@@ -83,6 +86,8 @@ def sanitizeUrlsGodWhatTheFuckIsThis(SoupInput: BeautifulSoup):
                     if current_country not in outMirrorDict:
                         outMirrorDict[current_country] = []
                     outMirrorDict[current_country].append(url)
+
+    outMirrorDict.update({"Security": DEBSECURITYURL})
 
     return outMirrorDict
 
