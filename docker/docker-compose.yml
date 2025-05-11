@@ -1,0 +1,11 @@
+---
+
+services:
+  debmirup:
+    container_name: Debian_Mirrors_Updater
+    build: ./
+    image: DebMirrorLists:V1
+    environment:
+      - DEBMIRRORURL=https://www.debian.org/mirror/list
+    restart: unless-stopped
+    privileged: false
