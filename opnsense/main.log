@@ -1,0 +1,187 @@
+[<div class="download_section">
+<h2>Australia</h2>
+<h3><a href="https://mirror.aarnet.edu.au/pub/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="AARNet Pty Ltd">AARNet Pty Ltd</a></h3>
+</div>, <div class="download_section">
+<h2>Brazil</h2>
+<h3><a href="https://mirror.cloudfence.com.br/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="Cloudfence">Cloudfence</a></h3>
+</div>, <div class="download_section">
+<h2>China</h2>
+<h3><a href="https://opnsense.aivian.org/releases/mirror/" rel="noopener noreferrer" target="_blank" title="Aivian">Aivian</a></h3>
+<h3><a href="https://mirrors.pku.edu.cn/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="Peking University open source software mirror">Peking University open source software mirror</a></h3>
+</div>, <div class="download_section">
+<h2>Colombia</h2>
+<h3><a href="https://mirror.venturasystems.tech/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="Ventura Systems">Ventura Systems</a></h3>
+</div>, <div class="download_section">
+<h2>Denmark</h2>
+<h3><a href="https://mirrors.dotsrc.org/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="Aalborg University">Aalborg University</a></h3>
+<h3><a href="https://opnsense.c0urier.net/releases/mirror/" rel="noopener noreferrer" target="_blank" title="c0urier.net">c0urier.net</a></h3>
+</div>, <div class="download_section">
+<h2>Ecuador</h2>
+<h3><a href="https://mirror.cedia.org.ec/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="CEDIA">CEDIA</a></h3>
+<h3><a href="https://mirror.ueb.edu.ec/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="Universidad Estatal de Bolívar">Universidad Estatal de Bolívar</a></h3>
+</div>, <div class="download_section">
+<h2>France</h2>
+<h3><a href="https://mirror.vraphim.com/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="Vraphim">Vraphim</a></h3>
+</div>, <div class="download_section">
+<h2>Germany</h2>
+<h3><a href="https://mirror.dns-root.de/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="dns-root.de (Cloudflare CDN)">dns-root.de (Cloudflare CDN)</a></h3>
+<h3><a href="https://mirror.level66.network/opnsense-dist/releases/mirror/" rel="noopener noreferrer" target="_blank" title="level66.network">level66.network</a></h3>
+<h3><a href="https://mirror.uvensys.de/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="uvensys GmbH">uvensys GmbH</a></h3>
+<h3><a href="https://mirror.fra10.de.leaseweb.net/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="LeaseWeb">LeaseWeb</a></h3>
+</div>, <div class="download_section">
+<h2>Greece</h2>
+<h3><a href="https://ftp.cc.uoc.gr/mirrors/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="University of Crete / Department of Physics">University of Crete / Department of Physics</a></h3>
+</div>, <div class="download_section">
+<h2>Hungary</h2>
+<h3><a href="https://quantum-mirror.hu/mirrors/pub/opnsense" rel="noopener noreferrer" target="_blank" title="Quantum Mirror">Quantum Mirror</a></h3>
+</div>, <div class="download_section">
+<h2>India</h2>
+<h3><a href="https://mirrors.hopbox.net/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="Hopbox">Hopbox</a></h3>
+</div>, <div class="download_section">
+<h2>Iran</h2>
+<h3><a href="https://mirror1.isatisidc.ir/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="Isatis Data Center (isatisidc.ir)">Isatis Data Center (isatisidc.ir)</a></h3>
+</div>, <div class="download_section">
+<h2>Korea</h2>
+<h3><a href="https://mirror.amuksa.com/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="DAXNET, ROKFOSS PROJECT">DAXNET, ROKFOSS PROJECT</a></h3>
+<h3><a href="https://mirror.techlabs.co.kr/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="Techlabs, ROKFOSS PROJECT">Techlabs, ROKFOSS PROJECT</a></h3>
+<h3><a href="https://mirror.zzunipark.com/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="Zzunimirror, ROKFOSS PROJECT">Zzunimirror, ROKFOSS PROJECT</a></h3>
+<h3><a href="https://mirror.hemino.net/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="HMirror, ROKFOSS PROJECT">HMirror, ROKFOSS PROJECT</a></h3>
+<h3><a href="https://mirror.keiminem.com/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="Keiverse (Gumi, South Korea)">Keiverse (Gumi, South Korea)</a></h3>
+</div>, <div class="download_section">
+<h2>Morocco</h2>
+<h3><a href="https://mirror.marwan.ma/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="MARWAN, Rabat">MARWAN, Rabat</a></h3>
+</div>, <div class="download_section">
+<h2>New Zealand</h2>
+<h3><a href="https://mirror.catalyst.net.nz/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="catalyst.net Ltd.">catalyst.net Ltd.</a></h3>
+</div>, <div class="download_section">
+<h2>Portugal</h2>
+<h3><a href="https://mirror.leitecastro.com/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="Community (Lisbon)">Community (Lisbon)</a></h3>
+</div>, <div class="download_section">
+<h2>Spain</h2>
+<h3><a href="https://mirror.raiolanetworks.com/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="Raiola Networks (Madrid)">Raiola Networks (Madrid)</a></h3>
+</div>, <div class="download_section">
+<h2>Switzerland</h2>
+<h3><a href="https://opnsense-mirror.hiho.ch/releases/mirror/" rel="noopener noreferrer" target="_blank" title="Hiho.ch">Hiho.ch</a></h3>
+<h3><a href="https://mirror.init7.net/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="Init7">Init7</a></h3>
+<h3><a href="https://mirror-opnsense.serverbase.ch/releases/mirror/" rel="noopener noreferrer" target="_blank" title="ServerBase AG">ServerBase AG</a></h3>
+</div>, <div class="download_section">
+<h2>Taiwan</h2>
+<h3><a href="https://mirror.ntct.edu.tw/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="Nantou County Education Network Center">Nantou County Education Network Center</a></h3>
+</div>, <div class="download_section">
+<h2>The Netherlands</h2>
+<h3><a href="https://mirror.ams1.nl.leaseweb.net/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="LeaseWeb">LeaseWeb</a></h3>
+<h3><a href="https://mirror.serverion.com/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="Serverion">Serverion</a></h3>
+<h3><a href="https://pkg.opnsense.org/releases/mirror/" rel="noopener noreferrer" target="_blank" title="OPNsense">OPNsense</a></h3>
+</div>, <div class="download_section">
+<h2>Turkey</h2>
+<h3><a href="https://mirror.verinomi.com/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="Verinomi">Verinomi</a></h3>
+</div>, <div class="download_section">
+<h2>United Kingdom</h2>
+<h3><a href="https://www.mirrorservice.org/sites/opnsense.org/releases/mirror/" rel="noopener noreferrer" target="_blank" title="University of Kent">University of Kent</a></h3>
+</div>, <div class="download_section">
+<h2>United States</h2>
+<h3><a href="https://mirrors.nycbug.org/pub/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="NYC*BUG (East Coast)">NYC*BUG (East Coast)</a></h3>
+<h3><a href="https://mirror.wdc1.us.leaseweb.net/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="LeaseWeb (East Coast)">LeaseWeb (East Coast)</a></h3>
+<h3><a href="https://mirror.sfo12.us.leaseweb.net/opnsense/releases/mirror/" rel="noopener noreferrer" target="_blank" title="LeaseWeb (West Coast)">LeaseWeb (West Coast)</a></h3>
+<h3><a href="https://mirrors.ocf.berkeley.edu/opnsense/" rel="noopener noreferrer" target="_blank" title="Open Computing Facility at UC Berkeley (Berkeley, California)">Open Computing Facility at UC Berkeley (Berkeley, California)</a></h3>
+</div>]
+Found the URL: https://opnsense.org
+Found the URL: /
+Found the URL: #
+Found the URL: https://opnsense.org/get-started/
+Found the URL: #
+Found the URL: https://opnsense.org/blog/
+Found the URL: https://shop.opnsense.com/
+Found the URL: https://opnsense.org/download/
+Found the URL: https://opnsense.org/opnsense/
+Found the URL: https://opnsense.org/roadmap/
+Found the URL: https://opnsense.org/features/
+Found the URL: https://opnsense.org/partners/
+Found the URL: https://opnsense.org/legal-guidelines/
+Found the URL: https://opnsense.org/contact/
+Found the URL: https://opnsense.org/get-started/
+Found the URL: https://docs.opnsense.org/
+Found the URL: https://opnsense.org/your-invited/
+Found the URL: http://forum.opnsense.org/
+Found the URL: https://docs.opnsense.org/
+Found the URL: https://opnsense.org/donate/
+Found the URL: mailto:project@opnsense.org
+Found the URL: /
+Found the URL: #
+Found the URL: https://opnsense.org/opnsense/
+Found the URL: https://opnsense.org/roadmap/
+Found the URL: https://opnsense.org/features/
+Found the URL: https://opnsense.org/partners/
+Found the URL: https://opnsense.org/legal-guidelines/
+Found the URL: https://opnsense.org/contact/
+Found the URL: https://opnsense.org/get-started/
+Found the URL: https://opnsense.org/get-started/
+Found the URL: https://docs.opnsense.org/
+Found the URL: #
+Found the URL: https://opnsense.org/your-invited/
+Found the URL: http://forum.opnsense.org/
+Found the URL: https://docs.opnsense.org/
+Found the URL: https://opnsense.org/donate/
+Found the URL: https://opnsense.org/blog/
+Found the URL: https://shop.opnsense.com/
+Found the URL: https://opnsense.org/download/
+Found the URL: https://opnsense.org/
+Found the URL: https://opnsense.org/donate/
+Found the URL: https://mirror.ams1.nl.leaseweb.net/opnsense/releases/25.1/OPNsense-25.1-dvd-amd64.iso.bz2
+Found the URL: #full-mirror-listing
+Found the URL: https://docs.opnsense.org/manual/install.html#download-and-verification
+Found the URL: https://shop.opnsense.com/product/opnsense-business-edition/
+Found the URL: https://www.amazon.de/Practical-OPNsense-Building-Enterprise-Firewalls/dp/3757805364/
+Found the URL: https://shop.opnsense.com/product/opnsense-business-edition/
+Found the URL: https://mynetworktraining.com/p/official-opnsense-introduction-course
+Found the URL: https://mirror.aarnet.edu.au/pub/opnsense/releases/mirror/
+Found the URL: https://mirror.cloudfence.com.br/opnsense/releases/mirror/
+Found the URL: https://opnsense.aivian.org/releases/mirror/
+Found the URL: https://mirrors.pku.edu.cn/opnsense/releases/mirror/
+Found the URL: https://mirror.venturasystems.tech/opnsense/releases/mirror/
+Found the URL: https://mirrors.dotsrc.org/opnsense/releases/mirror/
+Found the URL: https://opnsense.c0urier.net/releases/mirror/
+Found the URL: https://mirror.cedia.org.ec/opnsense/releases/mirror/
+Found the URL: https://mirror.ueb.edu.ec/opnsense/releases/mirror/
+Found the URL: https://mirror.vraphim.com/opnsense/releases/mirror/
+Found the URL: https://mirror.dns-root.de/opnsense/releases/mirror/
+Found the URL: https://mirror.level66.network/opnsense-dist/releases/mirror/
+Found the URL: https://mirror.uvensys.de/opnsense/releases/mirror/
+Found the URL: https://mirror.fra10.de.leaseweb.net/opnsense/releases/mirror/
+Found the URL: https://ftp.cc.uoc.gr/mirrors/opnsense/releases/mirror/
+Found the URL: https://quantum-mirror.hu/mirrors/pub/opnsense
+Found the URL: https://mirrors.hopbox.net/opnsense/releases/mirror/
+Found the URL: https://mirror1.isatisidc.ir/opnsense/releases/mirror/
+Found the URL: https://mirror.amuksa.com/opnsense/releases/mirror/
+Found the URL: https://mirror.techlabs.co.kr/opnsense/releases/mirror/
+Found the URL: https://mirror.zzunipark.com/opnsense/releases/mirror/
+Found the URL: https://mirror.hemino.net/opnsense/releases/mirror/
+Found the URL: https://mirror.keiminem.com/opnsense/releases/mirror/
+Found the URL: https://mirror.marwan.ma/opnsense/releases/mirror/
+Found the URL: https://mirror.catalyst.net.nz/opnsense/releases/mirror/
+Found the URL: https://mirror.leitecastro.com/opnsense/releases/mirror/
+Found the URL: https://mirror.raiolanetworks.com/opnsense/releases/mirror/
+Found the URL: https://opnsense-mirror.hiho.ch/releases/mirror/
+Found the URL: https://mirror.init7.net/opnsense/releases/mirror/
+Found the URL: https://mirror-opnsense.serverbase.ch/releases/mirror/
+Found the URL: https://mirror.ntct.edu.tw/opnsense/releases/mirror/
+Found the URL: https://mirror.ams1.nl.leaseweb.net/opnsense/releases/mirror/
+Found the URL: https://mirror.serverion.com/opnsense/releases/mirror/
+Found the URL: https://pkg.opnsense.org/releases/mirror/
+Found the URL: https://mirror.verinomi.com/opnsense/releases/mirror/
+Found the URL: https://www.mirrorservice.org/sites/opnsense.org/releases/mirror/
+Found the URL: https://mirrors.nycbug.org/pub/opnsense/releases/mirror/
+Found the URL: https://mirror.wdc1.us.leaseweb.net/opnsense/releases/mirror/
+Found the URL: https://mirror.sfo12.us.leaseweb.net/opnsense/releases/mirror/
+Found the URL: https://mirrors.ocf.berkeley.edu/opnsense/
+Found the URL: mailto:project@opnsense.org
+Found the URL: mailto:sales@opnsense.com
+Found the URL: https://forum.opnsense.org/
+Found the URL: https://web-cdn.bsky.app/profile/did:plc:vpna73dxrqinj6ttwh3wryxv
+Found the URL: https://www.linkedin.com/groups/6958160/
+Found the URL: https://www.reddit.com/r/opnsense/?rdt=38653
+Found the URL: https://github.com/opnsense
+Found the URL: /donate
+Found the URL: https://deciso.com
+Found the URL: https://opnsense.org/terms-conditions/
+Found the URL: https://opnsense.org/privacy-en-cookies/
