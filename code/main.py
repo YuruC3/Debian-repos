@@ -123,13 +123,13 @@ def LeJob():
 
                         ip4Dict = ermWhatATheIpFromDomainYaCrazy(goodurl)
 
-                        if ip4Dict == -1:
+                        try:
+                            for key, ip in ip4Dict.items():
+                                print(ip)
+
+                                fW.write(ip + "/32" +  "\n")
+                        except AttributeError: 
                             continue
-
-                        for key, ip in ip4Dict.items():
-                            print(ip)
-
-                            fW.write(ip + "/32" +  "\n")
                         
 
     with open(IPv6FILE, "r",) as fR, open(IPv6FILE, "w",) as fW:
@@ -146,13 +146,13 @@ def LeJob():
 
                         ip6Dict = ermWhatAAAATheIpFromDomainYaCrazy(goodurl)
 
-                        if ip6Dict == -1:
+                        try:
+                            for key, ip in ip6Dict.items():
+                                # print(ip)
+
+                                fW.write(ip + "/128" + "\n")
+                        except AttributeError:
                             continue
-
-                        for key, ip in ip6Dict.items():
-                            # print(ip)
-
-                            fW.write(ip + "/128" + "\n")
 
 
 # schedule.every().day.at("12:45").do(LeJob)

@@ -21,13 +21,21 @@ def ermWhatATheIpFromDomainYaCrazy(inpDomainNameOrSomething: Annotated[str, "Dom
     try:
         result = dns.resolver.resolve(inpDomainNameOrSomething, 'A')
     except dns.resolver.NoAnswer:
-        return -1
+        print("\nDNS ERROR")
+        print("No answer from dns server.\n")
+        return 1
     except dns.resolver.NoNameservers:
-        return -2
+        print("\nDNS ERROR")
+        print("All nameservers failed to answer the query.\n Fix your DNS servers.\n")
+        return 1
     except dns.resolver.NXDOMAIN:
-        return -3
+        print("\nDNS ERROR")
+        print("The DNS query name does not exist.\n")
+        return 1
     except dns.resolver.LifetimeTimeout:
-        return -4
+        print("\nDNS ERROR")
+        print("The DNS querry got timed out.\nVerify that your FW or PiHole isn't blocking requests for that domain.\n")
+        return 1
     for i, something in enumerate(result):
         outDict[i] = something.to_text()
         # i += 1
@@ -52,13 +60,21 @@ def ermWhatAAAATheIpFromDomainYaCrazy(inpDomainNameOrSomething: Annotated[str, "
     try:
         result = dns.resolver.resolve(inpDomainNameOrSomething, 'AAAA')
     except dns.resolver.NoAnswer:
-        return -1
+        print("\nDNS ERROR")
+        print("No answer from dns server.\n")
+        return 1
     except dns.resolver.NoNameservers:
-        return -2
+        print("\nDNS ERROR")
+        print("All nameservers failed to answer the query.\n Fix your DNS servers.\n")
+        return 1
     except dns.resolver.NXDOMAIN:
-        return -3
+        print("\nDNS ERROR")
+        print("The DNS query name does not exist.\n")
+        return 1
     except dns.resolver.LifetimeTimeout:
-        return -4
+        print("\nDNS ERROR")
+        print("The DNS querry got timed out.\nVerify that your FW or PiHole isn't blocking requests for that domain.\n")
+        return 1
     for i, something in enumerate(result):
         outDict[i] = something.to_text()
         # i += 1
@@ -86,13 +102,21 @@ def ermWhatPTRTheIpFromDomainYaCrazy(inpIpAddressOrSomething: Annotated[str, "IP
     try:
         result = dns.resolver.resolve(whatToCheck, 'PTR')
     except dns.resolver.NoAnswer:
-        return -1
+        print("\nDNS ERROR")
+        print("No answer from dns server.\n")
+        return 1
     except dns.resolver.NoNameservers:
-        return -2
+        print("\nDNS ERROR")
+        print("All nameservers failed to answer the query.\n Fix your DNS servers.\n")
+        return 1
     except dns.resolver.NXDOMAIN:
-        return -3
+        print("\nDNS ERROR")
+        print("The DNS query name does not exist.\n")
+        return 1
     except dns.resolver.LifetimeTimeout:
-        return -4
+        print("\nDNS ERROR")
+        print("The DNS querry got timed out.\nVerify that your FW or PiHole isn't blocking requests for that domain.\n")
+        return 1
     for i, something in enumerate(result):
         outDict[i] = something.to_text()
         # i += 1
