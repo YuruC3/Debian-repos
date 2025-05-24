@@ -14,11 +14,15 @@ WORKDIR /etc/debmirror/
 
 RUN git clone https://tea.shupogaki.org/YuruC3/Repo-IP-lists && \
     ln -s /etc/debmirror/Repo-IP-lists/MirrorListV4 /etc/debmirror/MirrorListV4 && \
-    ln -s /etc/debmirror/Repo-IP-lists/MirrorListV6 /etc/debmirror/MirrorListV6
+    ln -s /etc/debmirror/Repo-IP-lists/MirrorListV6 /etc/debmirror/MirrorListV6 && \
+    ln -s /etc/debmirror/Repo-IP-lists/OPNS_MirrorListV4 /etc/debmirror/OPNS_MirrorListV4 && \
+    ln -s /etc/debmirror/Repo-IP-lists/OPNS_MirrorListV6 /etc/debmirror/OPNS_MirrorListV6
+
 # RUN touch /etc/debmirror/MirrorListV6 && \
 #     touch /etc/debmirror/MirrorListV4
 
 COPY mainDocker.py /etc/debmirror/
+COPY mainOPNsense.py /etc/debmirror/
 COPY whatDomain.py /etc/debmirror/
 COPY requirements.txt /etc/debmirror/
 
