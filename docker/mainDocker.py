@@ -2,13 +2,9 @@ import requests, schedule, time, os
 from bs4 import BeautifulSoup
 from whatDomain import *
 
+DEBMIRRORURL = str(os.getenv("DEBMIRRORURL", "https://www.debian.org/mirror/list"))
+DEBSECURITYURL = str(os.getenv("DEBSECURITYURL", "https://security.debian.org/debian-security/"))
 
-if os.environ["DEBMIRRORURL"]:
-    DEBMIRRORURL = os.environ["DEBMIRRORURL"]
-else:
-    DEBMIRRORURL = "https://www.debian.org/mirror/list"
-
-DEBSECURITYURL = ["https://security.debian.org/debian-security/"]
 EXTRASURL = ["https://download.docker.com/linux/debian/", 
             # Double just to be sure. Even though they point to the same IP
             "http://download.proxmox.com/debian/", 
@@ -46,7 +42,7 @@ def sanitizeURL(inpurl: str):
     elif "http://" or "https://" not in url:
         outurl = inpurl
     else:
-        return -1
+        return 1
 
     i = 0
     for char in outurl:

@@ -3,10 +3,10 @@ from bs4 import BeautifulSoup
 from whatDomain import ermWhatAAAATheIpFromDomainYaCrazy, ermWhatATheIpFromDomainYaCrazy
 
 
-
-OPNSNSMIRRORURL = "https://opnsense.org/download/#full-mirror-listing"
-IPv4FILE = "/etc/debmirror/OPNS_MirrorListV4"
-IPv6FILE = "/etc/debmirror/OPNS_MirrorListV6"
+OPNSNSMIRRORURL = str(os.getenv("OPNSNSMIRRORURL", "https://opnsense.org/download/#full-mirror-listing"))
+ 
+IPv4FILE = str(os.getenv("IPv4FILE", "/etc/debmirror/OPNS_MirrorListV4"))
+IPv6FILE = str(os.getenv("IPv6FILE", "/etc/debmirror/OPNS_MirrorListV6"))
 
 
 def sanitizeURL(inpurl: str):
