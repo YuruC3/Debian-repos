@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 
-WORKPTH="/etc/debmirror/"
+WORKPTH="/etc/customMirrors/"
 REPO_DIR="$WORKPTH/Repo-IP-lists"
 REPO_URL="${GITURLPROTO}://${GITURL}/${GITREPOPATH}"
 
@@ -28,7 +28,7 @@ git config user.name "UpdateBot"
 git config user.email "UpdateBot@localhost.local"
 
 # Stage the files
-git add MirrorListV4 MirrorListV6
+git add $IPV4FILENAME $IPV6FILENAME
 
 # Only proceed if there are staged changes
 if ! git diff --quiet --cached; then

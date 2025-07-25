@@ -12,9 +12,12 @@ for repoUrl in repoListFile:
     EXTRAURL.append(repoUrl.strip())
 repoListFile.close()
 
+IPV4FILENAME = str(os.getenv("IPV4FILENAME", "MirrorListV4"))
+IPV6FILENAME = str(os.getenv("IPV6FILENAME", "MirrorListV6"))
+
 # EXTRAURL = list(os.getenv("EXTRAURL", "https://mdu.se/"))
-IPv4FILE = "/etc/customMirrors/MirrorListV4"
-IPv6FILE = "/etc/customMirrors/MirrorListV6"
+IPv4FILE = f"/etc/customMirrors/{IPV4FILENAME}"
+IPv6FILE = f"/etc/customMirrors/{IPV6FILENAME}"
 
 def sanitizeURL(inpurl: str):
     if "https://" in inpurl:
@@ -60,7 +63,7 @@ def LeJob():
                 continue
                         
 
-    with open(IPv6FILE, "r",) as fR, open(IPv6FILE, "w",) as fW:
+    with open(IPv6FILE, "w",) as fW:
 
         for url in EXTRAURL:
             goodurl = sanitizeURL(url)

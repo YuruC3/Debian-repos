@@ -10,8 +10,10 @@ services:
       - GITURLPROTO=https
       - GITURL=tea.shupogaki.org
       - GITREPOPATH=YuruC3/Repo-IP-lists.git
-      - GITEA_TOKEN=0938a2033324b987bbcb2976b56d147a9a00d8a2
+      - GITEA_TOKEN=3947a16ee5c3a337d6ff9cfb32d361167d4099d7
       - REPOFILE=repoList.list
+      - IPV4FILENAME=customListNv4
+      - IPV6FILENAME=customListNv6
     volumes:
       - ./repoList.list:/etc/customMirrors/repoList.list:ro
 
