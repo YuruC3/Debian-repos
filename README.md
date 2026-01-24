@@ -27,3 +27,8 @@ Here is a rundown of all the options in docker-compose
 ## Run at home 
 
 if you want to run it at your place remember to change crontab timings and git personal token and so on.
+
+
+<p align="center">
+    <img src="https://data.shupogaki.org/assets/addbdfbdffwf.jpeg" alt="">
+</p>
