@@ -124,6 +124,8 @@ def ermWhatPTRTheIpFromDomainYaCrazy(inpIpAddressOrSomething: Annotated[str, "IP
     return outDict
 
 
-#print(ermWhatATheIpFromDomainYaCrazy("fubukus.net"))
-#print(ermWhatAAAATheIpFromDomainYaCrazy("fubukus.net"))
-#print(ermWhatPTRTheIpFromDomainYaCrazy("192.168.1.226"))
+
+if __name__ == "__main__":
+    print(ermWhatATheIpFromDomainYaCrazy("fubukus.net"))
+    print(ermWhatAAAATheIpFromDomainYaCrazy("fubukus.net"))
+    print(ermWhatPTRTheIpFromDomainYaCrazy("192.168.1.226"))

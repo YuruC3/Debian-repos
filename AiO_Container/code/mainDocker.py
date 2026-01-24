@@ -10,7 +10,7 @@ EXTRASURL = ["https://download.docker.com/linux/debian/",
             "http://download.proxmox.com/debian/", 
             "https://enterprise.proxmox.com/debian/pve/",
             # That's for nvidia docker toolkit something something
-            # stuff that makes containers use nvenc and shit
+            # stuff that makes containers use nvenc
             "https://nvidia.github.io/libnvidia-container/stable/deb/",
             "https://nvidia.github.io/libnvidia-container/experimental/deb/"]
 
