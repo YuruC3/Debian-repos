@@ -28,7 +28,10 @@ WORKDIR /etc/debmirror/
 # Copy code
 COPY ./code/main.py /etc/debmirror/
 COPY ./code/whatDomain.py /etc/debmirror/
+
+
 COPY ./entrypoint.sh /
+RUN chmod +x /entrypoint.sh
 
 # Copy important files
 # COPY ./init.sh /etc/debmirror/
