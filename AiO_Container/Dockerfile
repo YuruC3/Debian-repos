@@ -1,11 +1,12 @@
 FROM alpine:latest
 
 # https://docs.docker.com/reference/dockerfile/#environment-replacement
-ENV DEBMIRRORURL="https://www.debian.org/mirror/list"
+# ENV DEBMIRRORURL="https://www.debian.org/mirror/list"
 
 # By default these are scraped
-ENV EXTRA_REPOS=False
-ENV SECURITY_REPOS=True
+ENV EXTRA_REPOS=True
+ENV PROXMOX_REPOS=True
+ENV DOCKER_REPOS=True
 ENV DEBIAN_REPOS=True
 ENV OPNSENSE_REPOS=True
 
@@ -25,7 +26,9 @@ WORKDIR /etc/debmirror/
 #     touch /etc/debmirror/MirrorListV4
 
 # Copy code
-COPY ./code/* /etc/debmirror/
+COPY ./code/main.py /etc/debmirror/
+COPY ./code/whatDomain.py /etc/debmirror/
+COPY ./entrypoint.sh /
 
 # Copy important files
 # COPY ./init.sh /etc/debmirror/
