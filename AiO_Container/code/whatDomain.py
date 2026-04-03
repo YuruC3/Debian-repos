@@ -4,7 +4,8 @@ import dns, dns.resolver
 
 # https://www.codeunderscored.com/nslookup-python/
 
-def ermWhatATheIpFromDomainYaCrazy(inpDomainNameOrSomething: Annotated[str, "Domain name to lookup IP for"]):
+def ermWhatATheIpFromDomainYaCrazy(
+    inpDomainNameOrSomething: Annotated[str, "Domain name to lookup IP for"]):
     #dns_query = Nslookup()
     """
     Tells you what IPv4 address/es a domain point to.
@@ -22,19 +23,19 @@ def ermWhatATheIpFromDomainYaCrazy(inpDomainNameOrSomething: Annotated[str, "Dom
         result = dns.resolver.resolve(inpDomainNameOrSomething, 'A')
     except dns.resolver.NoAnswer:
         print("\nDNS ERROR")
-        print("No answer from dns server.\n")
+        print(f"No answer from dns server when working on {inpDomainNameOrSomething}.\n")
         return 1
     except dns.resolver.NoNameservers:
         print("\nDNS ERROR")
-        print("All nameservers failed to answer the query.\n Fix your DNS servers.\n")
+        print(f"All nameservers failed to answer the query when working on {inpDomainNameOrSomething}.\n Fix your DNS servers.\n")
         return 1
     except dns.resolver.NXDOMAIN:
         print("\nDNS ERROR")
-        print("The DNS query name does not exist.\n")
+        print(f"The DNS query name does not exist for domain {inpDomainNameOrSomething}.\n")
         return 1
     except dns.resolver.LifetimeTimeout:
         print("\nDNS ERROR")
-        print("The DNS querry got timed out.\nVerify that your FW or PiHole isn't blocking requests for that domain.\n")
+        print(f"The DNS querry got timed out.\nVerify that your Firewall of DNS AdBlock isn't blocking requests for that domain.\nFailed resolving {inpDomainNameOrSomething}\n")
         return 1
     for i, something in enumerate(result):
         outDict[i] = something.to_text()
