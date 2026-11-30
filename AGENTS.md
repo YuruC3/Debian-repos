@@ -1,6 +1,14 @@
 # AGENTS.md — Debain-repos
 
-Read this before touching anything in this repo. Status facts below were verified live on 2026-11-29.
+Read this before touching anything in this repo. Sections are dated; facts were
+verified live at the date shown.
+
+**Headline (2026-11-30):** the broken AiO pipeline was repaired and a working
+Gitea Actions CI/CD was added, on branch `fix/bug-sweep-11-18` (PR #19, open,
+CI green, head `16db065`). Each fix is tracked by issues #11–#18. Until PR #19
+is merged, `main` still behaves as described in the dated sections below.
+The old "Current status" and "Known bugs" sections are kept as a landmine
+register — do not regress them.
 
 ## What this project is
 
@@ -44,16 +52,24 @@ Root-level `MirrorListV4`, `MirrorListV6`, `MirrorListOPNSenseV4/V6`,
 - `code/whatDomain.py` — dnspython A/AAAA/PTR resolvers. On DNS failure returns `int`
   (error code); callers do `dict.items()` inside `try: except AttributeError` to absorb it.
 - `code/momoid.py` — WIP `dig`-based resolver class (plain/DoH; DoT = `+tls @1.1.1.1`,
-  installed via `apk add bind-tools`). **Not wired into main.py yet.** Module-level test
-  code runs at import — don't import it in that state.
-- `entrypoint.sh` — clones `THE_REPO` (Repo-IP-lists) to `/etc/debmirror/Repo-IP-lists`,
-  symlinks per-source files, installs crontab (`MAIN_CODE_CRON`, `GIT_PUSH_CRON`), execs CMD.
-- `gitPush.sh` — cron'd: in the cloned Repo-IP-lists, pull --rebase, commit, push over
-  `https://<GITEA_TOKEN>@tea.shupogaki.org/YuruC3/Repo-IP-lists.git`.
+  installed via `apk add bind-tools`). **Not wired into main.py yet.** Import-time side
+  effects and the `__ipv4ToPTR` NameError were fixed on `fix/bug-sweep-11-18` (test code
+  guarded by `if __name__ == "__main__"`); importing it is safe there, still unsafe on `main`.
+- `entrypoint.sh` — clones `THE_REPO` (Repo-IP-lists) to `/etc/debmirror/Repo-IP-lists`
+  (clones, or inits in place if the dir is non-empty), symlinks per-source files, installs
+  crontab (`MAIN_CODE_CRON`, `GIT_PUSH_CRON`), execs CMD. Boolean envs parsed
+  case-insensitively via `is_true()`.
+- `gitPush.sh` — cron'd: in the cloned Repo-IP-lists, pull --rebase, commit, push using a
+  **one-shot tokenized URL on the push command line** (fix branch); the token is never
+  persisted into `.git/config`. Requires `GITEA_TOKEN` env.
+- `tests/` (fix branch) — `test_fixes.py` (pytest regression suite pinning every landmine
+  below), `gitpush_sandbox.sh` (throwaway-repo E2E of gitPush incl. in-place init),
+  `live_smoke.py` (real scrape+resolve smoke against live pages). All wired into CI.
 - Image: alpine + venv at `/etc/debmirror/venv`; `tini` as PID1, cron in background.
   `PUID/PGID` scaffolding exists but user-creation and the `USER` line are commented out
   (runs as root for now).
-- `.env` file next to compose holds `GITEA_TOKEN` — keep secrets there, out of git.
+- Secrets: tracked files must contain **no tokens**. `.env` is gitignored; `.env.example`
+  documents `GITEA_TOKEN`. Compose files read `GITEA_TOKEN` from the environment.
 
 ## Data flow (AiO, the live path)
 
@@ -64,10 +80,11 @@ scrape (requests+bs4) → resolve (whatDomain/dnspython) → write
 → consumed by router firewall groups (was OPNsense, becoming VyOS).
 ```
 
-## Current status (verified 2026-11-29)
+## Baseline state of `main` (probed 2026-11-29)
 
-The pipeline as committed **does not produce output anymore**, but not because scraping
-died. Live probes:
+Everything below held for `main` at audit time; the first three bullets are
+fixed on `fix/bug-sweep-11-18` (PR #19). The pipeline as committed **does not
+produce output anymore**, but not because scraping died. Live probes:
 
 - debian.org/mirror/list still parses with the current selectors: 36 target countries,
   278 mirror URLs. opnsense.org/download still has `div.download_section` × 27.
@@ -84,6 +101,13 @@ died. Live probes:
   which does not exist in the repo → docker creates a *directory* there → `IsADirectoryError`.
 
 ### Known bugs / landmines (all read in code, not hypothetical)
+
+**Status 2026-11-30:** #1–#5, #7, #8 are fixed on `fix/bug-sweep-11-18`
+(issues #11–#16); each is pinned by `tests/test_fixes.py`, so CI catches any
+regression. #6 is a fact of life, not a bug. #9 still open (stale copy, never
+installed in AiO). #10 left in place as-is. #11 mitigated on the fix branch
+(tracked tokens deleted, `.env` gitignored) — **the old tokens are still in
+git history; rotation is still owed**.
 
 1. `gitPush.sh` stages `MirrorListV4 MirrorListV6 OPNS_MirrorListV4 OPNS_MirrorListV6` —
    those names were used by an older generator; the current `main.py` writes
@@ -124,6 +148,28 @@ died. Live probes:
 DoH toggle, commented `dnspython[doh]` dep, untracked `code/customRepoList.list`.
 Check `git status` before editing — someone (the owner) has work in flight here.
 
+## CI/CD — Gitea Actions (live on `fix/bug-sweep-11-18`, 2026-11-30)
+
+- `ci.yml` (on PR + push): `sh -n` syntax checks → venv + `requirements.txt` →
+  import checks → `pytest AiO_Container/tests/test_fixes.py` →
+  `gitpush_sandbox.sh` (throwaway-repo E2E of gitPush) → `live_smoke.py`
+  (scrape+resolve against live pages) → secret scan. Green at head `16db065`.
+- `publish.yml` (push to `main`, paths `AiO_Container/**` + itself): builds
+  `AiO_Container/Dockerfile` with **Kaniko** (`runs-on: kaniko`) and pushes
+  `tea.shupogaki.org/yuruc3/debianrepochecker:latest` + `:<sha12>`.
+  Runners are k8s job-pods with **no Docker daemon** — never add `docker build`.
+  Kaniko v1.23.2 gotcha: context must be
+  `--context=git://tea.shupogaki.org/YuruC3/Debain-repos.git#<sha>` with
+  `--context-sub-path=AiO_Container` (`git+https://…` form is rejected).
+  Full build validated on-cluster (EXIT=0) as of 2026-11-30.
+- **Outstanding setup step:** repo secret `PACKAGE_TOKEN` (needs an access token
+  with `write:package` scope) is not created yet. Without it, `publish.yml`
+  deliberately fails on `main`; on other branches it builds `--no-push` as a
+  dry-run. The built-in workflow token and the Alice bot token are both
+  rejected by the registry (`401 reqPackageAccess`).
+- Registry is enabled at `https://tea.shupogaki.org/v2/`; image names must be
+  lowercase.
+
 ## VyOS migration (the actual current goal)
 
 The consumer moved from OPNsense to VyOS. VyOS takes IP sets as firewall **groups**
@@ -153,3 +199,9 @@ Which the existing output format already matches. What changes:
 - Output repo (`Repo-IP-lists`) is separate from this one; never commit generated lists here
   except as deliberate samples.
 - If you fix something, prefer fixing the AiO path; `docker/` and `customList/` are older iterations kept for reference.
+- Boolean envs parse via `envEnabled()` (Python) / `is_true()` (shell) — never bare truthiness
+  on `getenv`; the image sets some values uppercase (`FALSE`).
+- Never let a token land in tracked files, git remotes, or `.git/config`; push with a one-shot
+  URL on the command line. The CI secret scan enforces this.
+- Run `AiO_Container/tests/` (pytest + `gitpush_sandbox.sh`) before pushing; CI is the
+  regression gate for every landmine above.
