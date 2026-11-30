@@ -4,7 +4,7 @@ name: publish-image
 # because job-pod runners have no Docker daemon.
 "on":
   push:
-    branches: [main, fix/bug-sweep-11-18]
+    branches: [main]
     paths:
       - "AiO_Container/**"
       - ".gitea/workflows/publish.yml"
@@ -16,7 +16,6 @@ jobs:
     env:
       REGISTRY: tea.shupogaki.org
       IMAGE: yuruc3/debianrepochecker
-      GITCTX: git+https://tea.shupogaki.org/YuruC3/Debain-repos.git
     steps:
       - name: kaniko build and push
         env:
@@ -25,7 +24,10 @@ jobs:
         run: |
           set -eu
           SHORT=$(printf '%s' "$GITHUB_SHA" | cut -c1-12)
-          ARGS="--context=${GITCTX}#${GITHUB_SHA}:AiO_Container --dockerfile=Dockerfile"
+          # v1.23.2 syntax: git://<host>/<path>#<sha> + --context-sub-path
+          # (verified on-cluster: clone, base pull, all layers built)
+          ARGS="--context=git://tea.shupogaki.org/YuruC3/Debain-repos.git#${GITHUB_SHA}"
+          ARGS="$ARGS --context-sub-path=AiO_Container --dockerfile=Dockerfile"
           if [ -n "$PKG_TOKEN" ]; then
             mkdir -p /kaniko/.docker
             AUTH=$(printf '%s' "yuruc3:${PKG_TOKEN}" | base64)
