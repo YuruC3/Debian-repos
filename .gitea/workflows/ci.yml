@@ -1,0 +1,45 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: shell script syntax
+        run: |
+          sh -n AiO_Container/entrypoint.sh
+          sh -n AiO_Container/gitPush.sh
+          echo shell-syntax-ok
+
+      - name: toolchain
+        run: python3 --version && python3 -m venv --help >/dev/null && echo venv-ok
+
+      - name: install deps
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet --disable-pip-version-check -r AiO_Container/requirements.txt pytest
+
+      - name: import app modules
+        run: |
+          .venv/bin/python -c "import sys; sys.path.insert(0, 'AiO_Container/code'); import main, whatDomain, momoid; print('imports-ok')"
+
+      - name: unit tests (bug regressions, issues 11-18)
+        run: .venv/bin/python -m pytest -q AiO_Container/tests/test_fixes.py
+
+      - name: gitPush sandbox test
+        run: sh AiO_Container/tests/gitpush_sandbox.sh
+
+      - name: live scrape smoke test
+        run: .venv/bin/python AiO_Container/tests/live_smoke.py
+
+      - name: secret scan (40-hex tokens, issue 17)
+        run: |
+          if grep -rInE '[0-9a-f]{40}' --exclude-dir=.git --exclude-dir=.gitea --exclude-dir=.venv .; then
+            echo "FAIL: possible hardcoded 40-hex token found"
+            exit 1
+          fi
+          echo secret-scan-ok
