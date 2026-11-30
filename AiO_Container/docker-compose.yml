@@ -11,7 +11,9 @@ services:
       - GITURLPROTO=https
       - GITURL=tea.shupogaki.org
       - GITREPOPATH=YuruC3/Repo-IP-lists.git
-      - GITEA_TOKEN=6767
+      # issue #17: no token in the repo; put GITEA_TOKEN=... in a local .env
+      # file next to this compose file (git-ignored) or export it in the shell.
+      - GITEA_TOKEN=${GITEA_TOKEN:?GITEA_TOKEN must be set via .env or shell env}
 
       - EXTRA_REPOS=True
       - PROXMOX_REPOS=True
