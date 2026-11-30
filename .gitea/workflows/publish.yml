@@ -1,0 +1,42 @@
+name: publish-image
+# CI (ci.yml) gates merges to main; this runs only after a merge landed,
+# so a green pipeline is the precondition. Kaniko tier (runs-on: kaniko)
+# because job-pod runners have no Docker daemon.
+"on":
+  push:
+    branches: [main, fix/bug-sweep-11-18]
+    paths:
+      - "AiO_Container/**"
+      - ".gitea/workflows/publish.yml"
+  workflow_dispatch: {}
+
+jobs:
+  publish:
+    runs-on: kaniko
+    env:
+      REGISTRY: tea.shupogaki.org
+      IMAGE: yuruc3/debianrepochecker
+      GITCTX: git+https://tea.shupogaki.org/YuruC3/Debain-repos.git
+    steps:
+      - name: kaniko build and push
+        env:
+          PKG_TOKEN: "${{ secrets.PACKAGE_TOKEN }}"
+          BRANCH: "${{ github.ref_name }}"
+        run: |
+          set -eu
+          SHORT=$(printf '%s' "$GITHUB_SHA" | cut -c1-12)
+          ARGS="--context=${GITCTX}#${GITHUB_SHA}:AiO_Container --dockerfile=Dockerfile"
+          if [ -n "$PKG_TOKEN" ]; then
+            mkdir -p /kaniko/.docker
+            AUTH=$(printf '%s' "yuruc3:${PKG_TOKEN}" | base64)
+            printf '{"auths":{"%s":{"auth":"%s"}}}' "$REGISTRY" "$AUTH" > /kaniko/.docker/config.json
+            DESTS="--destination=${REGISTRY}/${IMAGE}:latest --destination=${REGISTRY}/${IMAGE}:${SHORT}"
+          elif [ "$BRANCH" = "main" ]; then
+            echo "::error::repo secret PACKAGE_TOKEN (write:package scope) is not set; cannot publish"
+            exit 1
+          else
+            echo "::warning::PACKAGE_TOKEN not set; validating build without push"
+            DESTS="--no-push"
+          fi
+          /kaniko/executor $ARGS $DESTS
+          echo "published ${IMAGE}:${SHORT} (+latest)"
