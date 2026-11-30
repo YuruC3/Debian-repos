@@ -4,11 +4,12 @@ Read this before touching anything in this repo. Sections are dated; facts were
 verified live at the date shown.
 
 **Headline (2026-11-30):** the broken AiO pipeline was repaired and a working
-Gitea Actions CI/CD was added, on branch `fix/bug-sweep-11-18` (PR #19, open,
-CI green, head `16db065`). Each fix is tracked by issues #11–#18. Until PR #19
-is merged, `main` still behaves as described in the dated sections below.
-The old "Current status" and "Known bugs" sections are kept as a landmine
-register — do not regress them.
+Gitea Actions CI/CD was added; both landed on `main` (PR #19 fixes, merge
+`6d99919`; this file, PR #10). Issues #11–#18 track each fix. `main` is now
+the fixed state — the dated sections below are kept as a landmine register of
+the old broken state — do not regress them. Outstanding owner-side item:
+rotation of the pre-fix hardcoded tokens (still in git history). Repo secret
+`PACKAGE_TOKEN` is set and image publishing works (see CI/CD).
 
 ## What this project is
 
@@ -53,16 +54,16 @@ Root-level `MirrorListV4`, `MirrorListV6`, `MirrorListOPNSenseV4/V6`,
   (error code); callers do `dict.items()` inside `try: except AttributeError` to absorb it.
 - `code/momoid.py` — WIP `dig`-based resolver class (plain/DoH; DoT = `+tls @1.1.1.1`,
   installed via `apk add bind-tools`). **Not wired into main.py yet.** Import-time side
-  effects and the `__ipv4ToPTR` NameError were fixed on `fix/bug-sweep-11-18` (test code
-  guarded by `if __name__ == "__main__"`); importing it is safe there, still unsafe on `main`.
+  effects and the `__ipv4ToPTR` NameError were fixed (PR #19; test code guarded by
+  `if __name__ == "__main__"`); importing it is now safe.
 - `entrypoint.sh` — clones `THE_REPO` (Repo-IP-lists) to `/etc/debmirror/Repo-IP-lists`
   (clones, or inits in place if the dir is non-empty), symlinks per-source files, installs
   crontab (`MAIN_CODE_CRON`, `GIT_PUSH_CRON`), execs CMD. Boolean envs parsed
   case-insensitively via `is_true()`.
 - `gitPush.sh` — cron'd: in the cloned Repo-IP-lists, pull --rebase, commit, push using a
-  **one-shot tokenized URL on the push command line** (fix branch); the token is never
+  **one-shot tokenized URL on the push command line**; the token is never
   persisted into `.git/config`. Requires `GITEA_TOKEN` env.
-- `tests/` (fix branch) — `test_fixes.py` (pytest regression suite pinning every landmine
+- `tests/` — `test_fixes.py` (pytest regression suite pinning every landmine
   below), `gitpush_sandbox.sh` (throwaway-repo E2E of gitPush incl. in-place init),
   `live_smoke.py` (real scrape+resolve smoke against live pages). All wired into CI.
 - Image: alpine + venv at `/etc/debmirror/venv`; `tini` as PID1, cron in background.
@@ -82,9 +83,9 @@ scrape (requests+bs4) → resolve (whatDomain/dnspython) → write
 
 ## Baseline state of `main` (probed 2026-11-29)
 
-Everything below held for `main` at audit time; the first three bullets are
-fixed on `fix/bug-sweep-11-18` (PR #19). The pipeline as committed **does not
-produce output anymore**, but not because scraping died. Live probes:
+Everything below held for `main` before PR #19 (merged); the first three bullets
+are now fixed. The pipeline was **not producing output**, but not because scraping
+died. Live probes:
 
 - debian.org/mirror/list still parses with the current selectors: 36 target countries,
   278 mirror URLs. opnsense.org/download still has `div.download_section` × 27.
@@ -102,11 +103,11 @@ produce output anymore**, but not because scraping died. Live probes:
 
 ### Known bugs / landmines (all read in code, not hypothetical)
 
-**Status 2026-11-30:** #1–#5, #7, #8 are fixed on `fix/bug-sweep-11-18`
+**Status 2026-11-30 (merged):** #1–#5, #7, #8 are fixed on `main` via PR #19
 (issues #11–#16); each is pinned by `tests/test_fixes.py`, so CI catches any
 regression. #6 is a fact of life, not a bug. #9 still open (stale copy, never
-installed in AiO). #10 left in place as-is. #11 mitigated on the fix branch
-(tracked tokens deleted, `.env` gitignored) — **the old tokens are still in
+installed in AiO). #10 left in place as-is. #11 mitigated (tracked tokens
+deleted, `.env` gitignored) — **the old tokens are still in
 git history; rotation is still owed**.
 
 1. `gitPush.sh` stages `MirrorListV4 MirrorListV6 OPNS_MirrorListV4 OPNS_MirrorListV6` —
@@ -148,12 +149,13 @@ git history; rotation is still owed**.
 DoH toggle, commented `dnspython[doh]` dep, untracked `code/customRepoList.list`.
 Check `git status` before editing — someone (the owner) has work in flight here.
 
-## CI/CD — Gitea Actions (live on `fix/bug-sweep-11-18`, 2026-11-30)
+## CI/CD — Gitea Actions (live on `main`, since 2026-11-30)
 
 - `ci.yml` (on PR + push): `sh -n` syntax checks → venv + `requirements.txt` →
   import checks → `pytest AiO_Container/tests/test_fixes.py` →
   `gitpush_sandbox.sh` (throwaway-repo E2E of gitPush) → `live_smoke.py`
-  (scrape+resolve against live pages) → secret scan. Green at head `16db065`.
+  (scrape+resolve against live pages) → secret scan. Green on `main` at
+  merge `6d99919`.
 - `publish.yml` (push to `main`, paths `AiO_Container/**` + itself): builds
   `AiO_Container/Dockerfile` with **Kaniko** (`runs-on: kaniko`) and pushes
   `tea.shupogaki.org/yuruc3/debianrepochecker:latest` + `:<sha12>`.
@@ -162,11 +164,14 @@ Check `git status` before editing — someone (the owner) has work in flight her
   `--context=git://tea.shupogaki.org/YuruC3/Debain-repos.git#<sha>` with
   `--context-sub-path=AiO_Container` (`git+https://…` form is rejected).
   Full build validated on-cluster (EXIT=0) as of 2026-11-30.
-- **Outstanding setup step:** repo secret `PACKAGE_TOKEN` (needs an access token
-  with `write:package` scope) is not created yet. Without it, `publish.yml`
-  deliberately fails on `main`; on other branches it builds `--no-push` as a
-  dry-run. The built-in workflow token and the Alice bot token are both
-  rejected by the registry (`401 reqPackageAccess`).
+- **Publishing is live:** repo secret `PACKAGE_TOKEN` (access token with
+  `write:package` scope, name it exactly that) was added 2026-11-30 and the
+  first push to `main` published `debianrepochecker:latest` + `:6d99919f3b65`
+  (verified in the registry). Gotcha: the built-in workflow token and the
+  Alice bot token are both rejected by the registry (`401 reqPackageAccess`) —
+  a dedicated `PACKAGE_TOKEN` is the only thing that works. Without the secret
+  the workflow deliberately fails on `main`; on other branches it builds
+  `--no-push` as a dry-run.
 - Registry is enabled at `https://tea.shupogaki.org/v2/`; image names must be
   lowercase.
 
