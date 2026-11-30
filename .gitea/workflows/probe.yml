@@ -1,0 +1,45 @@
+name: probe
+"on":
+  push:
+    branches: [fix/bug-sweep-11-18]
+
+jobs:
+  probe-reach:
+    runs-on: ubuntu-latest
+    steps:
+      - name: in-cluster gitea reachable from runner
+        run: curl -sf http://shupotea-service.pub.svc.cluster.local:3000/api/healthz
+
+  probe-auth:
+    runs-on: ubuntu-latest
+    steps:
+      - name: registry accepts GITHUB_TOKEN
+        env:
+          GT: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          [ -n "$GT" ] || { echo "no GITHUB_TOKEN provided"; exit 1; }
+          st=$(curl -s -o /dev/null -w '%{http_code}' \
+            -u "yuruc3:${GT}" \
+            -X PUT \
+            -H 'Content-Type: application/vnd.oci.image.manifest.v1+json' \
+            --data '{}' \
+            http://shupotea-service.pub.svc.cluster.local:3000/v2/yuruc3/registry-permission-test/manifests/probe)
+          echo "http: $st"
+          case "$st" in
+            401|403) echo "auth/scope FAIL"; exit 1;;
+            *) echo "auth accepted (http $st)";;
+          esac
+
+  probe-kaniko:
+    runs-on: ubuntu-latest
+    steps:
+      - name: docker CLI or kaniko present
+        run: |
+          if command -v docker >/dev/null && docker info >/dev/null 2>&1; then
+            echo "docker daemon usable"
+          elif [ -x /kaniko/executor ]; then
+            echo "kaniko present"
+          else
+            echo "no docker daemon, no kaniko"; exit 1
+          fi
