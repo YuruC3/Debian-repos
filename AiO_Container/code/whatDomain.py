@@ -83,16 +83,27 @@ def ermWhatAAAATheIpFromDomainYaCrazy(inpDomainNameOrSomething: Annotated[str, "
     return outDict
 
 
+def ipv4ToPTR(ipString: Annotated[str, "a string with an IPv4 address"]) -> str:
+    """192.168.1.226 -> 226.1.168.192.in-addr.arpa (issue #16: octets must be
+    reversed; the old code queried '<ip>.in-addr.arpa' verbatim, which can
+    never return a PTR record, and momoid's helper referenced 'ipa')."""
+    if not isinstance(ipString, str) or ipString.count(".") != 3:
+        raise ValueError(f"not an IPv4 address: {ipString!r}")
+    octets = ipString.split(".")
+    octets.reverse()
+    return ".".join(octets) + ".in-addr.arpa"
+
+
 def ermWhatPTRTheIpFromDomainYaCrazy(inpIpAddressOrSomething: Annotated[str, "IP address to lookup domain for"]):
     #dns_query = Nslookup()
     """
-    Tells you what IPv6 address/es a domain point to.
+    Tells you what hostname an IPv4 address points to.
     Returns:
-        dict: A dictionary with IP addresses associated with that domain.
+        dict: A dictionary with hostnames associated with that address.
 
     """
 
-    whatToCheck = inpIpAddressOrSomething + ".in-addr.arpa"
+    whatToCheck = ipv4ToPTR(inpIpAddressOrSomething)
 
 
     # i = 0

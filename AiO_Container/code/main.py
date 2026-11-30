@@ -1,7 +1,36 @@
-import requests, schedule, time, os
+# type: ignore
+# This file is part of the Debain-repos project (https://tea.shupogaki.org/YuruC3/Debain-repos).
+#
+# Bug sweep 2026-11-30 (issues #12, #13, #14):
+#  - a file was never opened "r" + "w" at the same time again: "w" truncates
+#    the file at open, which made the "url not in fR" dedupe always true and
+#    crashed with FileNotFoundError on a fresh/empty Repo-IP-lists. Lists are
+#    now built in memory and written atomically, sorted and deduped.
+#  - env gates treated the string "False" as truthy (os.getenv(name, True));
+#    see envEnabled().
+#  - the Security mirror entry was stored as a bare str (so a for-loop would
+#    iterate it char-by-char) and was then filtered out again because
+#    "Security" was not in target_countries. It is now a list and survives.
+#  - a missing customRepoList.list used to exit(2), killing ALL jobs; it now
+#    warns and skips custom URLs only.
+#  - sanitizeURL left a trailing "/" (and worse) on many inputs, making
+#    dns.resolver skip valid mirrors.
+
+import os
+import requests
 from bs4 import BeautifulSoup
+from typing import Optional
 from whatDomain import *
-# import whatDomain
+
+
+def envEnabled(name: str, default: bool = True) -> bool:
+    """Issue #13: os.getenv(name, True) returns the *string* "False" from
+    the Docker/compose env, which is truthy in Python. Compare explicitly."""
+    val = os.getenv(name)
+    if val is None:
+        return default
+    return val.strip().lower() in ("1", "true", "yes", "on")
+
 
 # Debian
 DEBMIRRORURL = str(os.getenv("DEBMIRRORURL", "https://www.debian.org/mirror/list"))
@@ -31,7 +60,7 @@ PROXMOXMIRRORLISTV6 = "/etc/debmirror/Repo-IP-lists/ProxmoxMirrorListV6"
 
 
 # Docker
-DOCKERURLS = ["https://download.docker.com/linux/debian/", 
+DOCKERURLS = ["https://download.docker.com/linux/debian/",
             "https://nvidia.github.io/libnvidia-container/stable/deb/",
             "https://nvidia.github.io/libnvidia-container/experimental/deb/"]
 DOCKERMIRRORLISTV4 = "/etc/debmirror/Repo-IP-lists/DockerMirrorListV4"
@@ -46,43 +75,79 @@ OPNSENSEMIRRORLISTV6 = "/etc/debmirror/Repo-IP-lists/OPNsenseMirrorListV6"
 
 # Custom
 EXTRAURL = []
-if os.getenv("EXTRA_REPOS", True):
+if envEnabled("EXTRA_REPOS"):
     try:
         with open(os.getenv("REPOFILE", "/etc/debmirror/customRepoList.list"), 'r') as repoListFile:
             for repoUrl in repoListFile:
-                # print(repoUrl.strip())
-                EXTRAURL.append(repoUrl.strip())
+                repoUrl = repoUrl.strip()
+                if repoUrl and not repoUrl.startswith("#"):
+                    EXTRAURL.append(repoUrl)
     except FileNotFoundError:
-        print("File not passed")
-        exit(2)
+        # Old code did exit(2) here, which killed every other job too.
+        print("Custom repo list file not found, skipping custom URLs")
 
 CUSTOMMIRRORLISTV4 = "/etc/debmirror/Repo-IP-lists/CustomMirrorListV4"
 CUSTOMMIRRORLISTV6 = "/etc/debmirror/Repo-IP-lists/CustomMirrorListV6"
 
 
 # Helper
-def sanitizeURL(inpurl: str):
-    if "https://" in inpurl:
-        outurl = inpurl[8:]
-    elif "http://" in inpurl:
-        outurl = inpurl[7:]
-    # elif " " in inpurl:
-    #     return 7
-    elif "http://" or "https://" not in inpurl:
-        outurl = inpurl
-    else:
-        return inpurl
+def sanitizeURL(inpurl: str) -> Optional[str]:
+    """Return only the hostname of a URL, or None for garbage.
 
-    i = 0
-    for char in outurl:
-        i += 1
-        if char == "/":
-            outurl = outurl[:i]
+    The old version left a trailing "/" on URLs whose path segment was cut
+    (dns.resolver then failed on otherwise valid mirrors) and used `7` as an
+    error sentinel, which callers compared against and skipped.
+    """
+    if not isinstance(inpurl, str):
+        return None
+    outurl = inpurl.strip()
+    lowered = outurl.lower()
+    if lowered.startswith("https://"):
+        outurl = outurl[len("https://"):]
+    elif lowered.startswith("http://"):
+        outurl = outurl[len("http://"):]
+    elif outurl.startswith("//"):
+        return None
 
-    if char == "/":
-        outurl = outurl[:-1]
+    # cut at path/query/fragment, drop any empty remainder
+    outurl = outurl.split("/", 1)[0].split("?", 1)[0].split("#", 1)[0]
+    outurl = outurl.rstrip("/")
+    if not outurl:
+        return None
     return outurl
 
+
+def collectIPs(urls, resolver, suffix: str) -> set:
+    """Resolve every URL with `resolver` (A or AAAA from whatDomain) into a
+    set of "ip/32"-style strings. Unresolvable mirrors are skipped, like the
+    old per-job loops tried to do."""
+    ips = set()
+    for url in urls:
+        host = sanitizeURL(url)
+        if host is None:
+            continue
+        try:
+            result = resolver(host)
+        except Exception:
+            continue
+        if isinstance(result, dict):
+            ips.update(ip + suffix for ip in result.values())
+    return ips
+
+
+def writeIpList(path: str, ips) -> int:
+    """Atomically write the sorted+deduped list, creating parent dirs so a
+    fresh (empty) Repo-IP-lists does not crash the run (issue #12)."""
+    parent = os.path.dirname(path)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    tmp = path + ".tmp"
+    uniq = sorted(set(ips))
+    with open(tmp, "w") as f:
+        for ip in uniq:
+            f.write(ip + "\n")
+    os.replace(tmp, path)
+    return len(uniq)
 
 
 # Debian
@@ -117,8 +182,8 @@ def sanitizeUrlsGodWhatTheFuckIsThis(SoupInput: BeautifulSoup):
                         outMirrorDict[current_country] = []
                     outMirrorDict[current_country].append(url)
 
-    # if os.environ["SECURITYREPOS"]:
-    outMirrorDict.update({"Security": DEBSECURITYURL})
+    # issue #14: must be a list (callers iterate the value), not a bare str
+    outMirrorDict.update({"Security": [DEBSECURITYURL]})
 
     return outMirrorDict
 
@@ -131,61 +196,16 @@ def debianJob():
 
     LeMirrorDict = sanitizeUrlsGodWhatTheFuckIsThis(LeSoup)
 
-    # print(LeMirrorDict)
+    # issue #14: keep the Security entry even though it is not a country
+    wanted = target_countries | {"Security"}
+    urls = [u for country, u_list in LeMirrorDict.items() if country in wanted for u in u_list]
 
-    with open(DEBIANMIRRORLISTV4, "r",) as fR, open(DEBIANMIRRORLISTV4, "w",) as fW:
+    goodV4 = collectIPs(urls, ermWhatATheIpFromDomainYaCrazy, "/32")
+    goodV6 = collectIPs(urls, ermWhatAAAATheIpFromDomainYaCrazy, "/128")
 
-        for key, urls in LeMirrorDict.items():
-            # print(urls)
-            if key in target_countries:
-                
-                for url in urls:
-                    # print(url)
-                    
-                    if url not in fR:
-
-                        goodurl = sanitizeURL(url)
-                
-                        if goodurl == 7:
-                            continue
-                        # print(goodurl)
-
-                        ip4Dict = ermWhatATheIpFromDomainYaCrazy(goodurl)
-
-                        try:
-                            for key, ip in ip4Dict.items():
-                                print(ip)
-
-                                fW.write(ip + "/32" +  "\n")
-                        except AttributeError: 
-                            continue
-                        
-
-    with open(DEBIANMIRRORLISTV6, "r",) as fR, open(DEBIANMIRRORLISTV6, "w",) as fW:
-
-        for key, urls in LeMirrorDict.items():
-            if key in target_countries:
-                
-                for url in urls:
-                    
-                    if url not in fR:
-
-                        goodurl = sanitizeURL(url)
-                
-                        if goodurl == 7:
-                            continue
-                        # print(goodurl)
-
-                        ip6Dict = ermWhatAAAATheIpFromDomainYaCrazy(goodurl)
-
-                        try:
-                            for key, ip in ip6Dict.items():
-                                # print(ip)
-
-                                fW.write(ip + "/128" + "\n")
-                        except AttributeError:
-                            continue
-
+    print(f"Debian: {len(goodV4)} IPv4, {len(goodV6)} IPv6 entries")
+    writeIpList(DEBIANMIRRORLISTV4, goodV4)
+    writeIpList(DEBIANMIRRORLISTV6, goodV6)
 
 
 # Proxmox
@@ -193,41 +213,12 @@ def proxmoxJob():
 
     print("\nStarting lookup for Proxmox")
 
-    with open(PROXMOXMIRRORLISTV4, "r",) as fR, open(PROXMOXMIRRORLISTV4, "w",) as fW:
+    goodV4 = collectIPs(PROXURL, ermWhatATheIpFromDomainYaCrazy, "/32")
+    goodV6 = collectIPs(PROXURL, ermWhatAAAATheIpFromDomainYaCrazy, "/128")
 
-        for url in PROXURL:
-            if url not in fR:
-                sanitizedURL = sanitizeURL(url)
-                
-                if sanitizedURL == 7:
-                    continue
-
-                ip4Dict = ermWhatATheIpFromDomainYaCrazy(sanitizedURL)
-
-                try:
-                    for key, ip in ip4Dict.items():
-                        print(ip)
-                        fW.write(ip + "/32" +  "\n")
-                except AttributeError: 
-                    continue
-
-    with open(PROXMOXMIRRORLISTV6, "r",) as fR, open(PROXMOXMIRRORLISTV6, "w",) as fW:
-
-        for url in PROXURL:
-            if url not in fR:
-                sanitizedURL = sanitizeURL(url)
-                
-                if sanitizedURL == 7:
-                    continue
-
-                ip4Dict = ermWhatAAAATheIpFromDomainYaCrazy(sanitizedURL)
-
-                try:
-                    for key, ip in ip4Dict.items():
-                        print(ip)
-                        fW.write(ip + "/128" +  "\n")
-                except AttributeError: 
-                    continue
+    print(f"Proxmox: {len(goodV4)} IPv4, {len(goodV6)} IPv6 entries")
+    writeIpList(PROXMOXMIRRORLISTV4, goodV4)
+    writeIpList(PROXMOXMIRRORLISTV6, goodV6)
 
 
 # OPNsense
@@ -238,171 +229,62 @@ def opnsenseJob():
     payload = requests.get(OPNSNSMIRRORURL)
     LeOPNSoup = BeautifulSoup(payload.content, "html.parser")
 
-    # print(LeMirrorDict)
+    urls = []
+    for data in LeOPNSoup.find_all('div', class_='download_section'):
+        for a in data.find_all('a', href=True):
+            urls.append(a['href'])
 
-    with open(OPNSENSEMIRRORLISTV4, "r",) as fR, open(OPNSENSEMIRRORLISTV4, "w",) as fW:
+    goodV4 = collectIPs(urls, ermWhatATheIpFromDomainYaCrazy, "/32")
+    goodV6 = collectIPs(urls, ermWhatAAAATheIpFromDomainYaCrazy, "/128")
 
-        for data in LeOPNSoup.find_all('div', class_='download_section'):
-            for a in data.find_all('a', href=True):
+    print(f"OPNsense: {len(goodV4)} IPv4, {len(goodV6)} IPv6 entries")
+    writeIpList(OPNSENSEMIRRORLISTV4, goodV4)
+    writeIpList(OPNSENSEMIRRORLISTV6, goodV6)
 
-                url = a['href']
-
-                saniturl = sanitizeURL(url)
-                
-                if saniturl == 7:
-                    continue
-
-                # print(saniturl)
-                IPv4Dict = ermWhatATheIpFromDomainYaCrazy(saniturl)
-
-                # print(IPv4Dict)
-                try:
-                    for key, ip in IPv4Dict.items():
-                        print(f"Found the ipv4: {ip}")
-                        fW.write(ip + "/32" +  "\n")
-
-                # If int returned from WhatDomain then it is error.
-                # Error type is described via prints from whatdomain functions
-                except AttributeError:
-                    continue 
-
-    with open(OPNSENSEMIRRORLISTV6, "r",) as fR, open(OPNSENSEMIRRORLISTV6, "w",) as fW:
-
-        for data in LeOPNSoup.find_all('div', class_='download_section'):
-            for a in data.find_all('a', href=True):
-                
-                url = a['href']
-
-                saniturl = sanitizeURL(url)
-                
-                if saniturl == 7:
-                    continue
-
-                # print(saniturl)
-                IPv6Dict = ermWhatAAAATheIpFromDomainYaCrazy(saniturl)
-
-                # print(IPv6Dict)
-                try:
-                    for key, ip in IPv6Dict.items():
-                        print(f"Found the ipv6: {ip}")
-                        fW.write(ip + "/128" + "\n")
-
-                # If int returned from WhatDomain then it is error.
-                # Error type is described via prints from whatdomain functions
-                except AttributeError:
-                    continue
 
 # Docker
 def dockerJob():
 
     print("\nStarting lookup for Docker")
 
-    with open(DOCKERMIRRORLISTV4, "r",) as fR, open(DOCKERMIRRORLISTV4, "w",) as fW:
+    goodV4 = collectIPs(DOCKERURLS, ermWhatATheIpFromDomainYaCrazy, "/32")
+    goodV6 = collectIPs(DOCKERURLS, ermWhatAAAATheIpFromDomainYaCrazy, "/128")
 
-        for url in DOCKERURLS:
-            if url not in fR:
-                sanitizedURL = sanitizeURL(url)
-                
-                if sanitizedURL == 7:
-                    continue
+    print(f"Docker: {len(goodV4)} IPv4, {len(goodV6)} IPv6 entries")
+    writeIpList(DOCKERMIRRORLISTV4, goodV4)
+    writeIpList(DOCKERMIRRORLISTV6, goodV6)
 
-                ip4Dict = ermWhatATheIpFromDomainYaCrazy(sanitizedURL)
-
-                try:
-                    for key, ip in ip4Dict.items():
-                        print(ip)
-                        fW.write(ip + "/32" +  "\n")
-                except AttributeError: 
-                    continue
-    with open(DOCKERMIRRORLISTV6, "r",) as fR, open(DOCKERMIRRORLISTV6, "w",) as fW:
-
-        for url in DOCKERURLS:
-            if url not in fR:
-                sanitizedURL = sanitizeURL(url)
-
-                if sanitizedURL == 7:
-                    continue
-
-                ip4Dict = ermWhatAAAATheIpFromDomainYaCrazy(sanitizedURL)
-
-                try:
-                    for key, ip in ip4Dict.items():
-                        print(ip)
-                        fW.write(ip + "/128" +  "\n")
-                except AttributeError: 
-                    continue
 
 # Custom
 def customLinksJob():
 
     print("\nStarting lookup for Custom domains")
 
-    with open(CUSTOMMIRRORLISTV4, "w",) as fW, open(CUSTOMMIRRORLISTV4, "r",) as fR:
+    if not EXTRAURL:
+        print("No custom URLs configured, skipping")
+        return
 
-        for url in EXTRAURL:
-            # print(url)
-            goodurl = sanitizeURL(url)
-            # print(goodurl)
-            if url not in fR:
-                if goodurl == 7:
-                    continue
-                # print(goodurl)
+    goodV4 = collectIPs(EXTRAURL, ermWhatATheIpFromDomainYaCrazy, "/32")
+    goodV6 = collectIPs(EXTRAURL, ermWhatAAAATheIpFromDomainYaCrazy, "/128")
 
-                # ip4Dict = ermWhatATheIpFromDomainYaCrazy(url)
-                ip4Dict = ermWhatATheIpFromDomainYaCrazy(goodurl)
-
-                try:
-                    for key, ip in ip4Dict.items():
-                        print(ip + "/32")
-
-                        fW.write(ip + "/32" +  "\n")
-                except AttributeError: 
-                    continue
-                        
-
-    with open(CUSTOMMIRRORLISTV6, "w",) as fW, open(CUSTOMMIRRORLISTV6, "r",) as fR:
-
-        for url in EXTRAURL:
-            goodurl = sanitizeURL(url)
-            # print(goodurl)
-            if url not in fR:
-
-                if goodurl == 7:
-                    continue
-                # print(goodurl)
-
-                # ip6Dict = ermWhatAAAATheIpFromDomainYaCrazy(url)
-                ip6Dict = ermWhatAAAATheIpFromDomainYaCrazy(goodurl)
-
-                try:
-                    for key, ip in ip6Dict.items():
-                        print(ip + "/128")
-
-                        fW.write(ip + "/128" + "\n")
-                except AttributeError: 
-                    continue
-
-
-
+    print(f"Custom: {len(goodV4)} IPv4, {len(goodV6)} IPv6 entries")
+    writeIpList(CUSTOMMIRRORLISTV4, goodV4)
+    writeIpList(CUSTOMMIRRORLISTV6, goodV6)
 
 
 if __name__ == "__main__":
 
-    if os.getenv("EXTRA_REPOS", True):
+    if envEnabled("EXTRA_REPOS"):
         customLinksJob()
 
-    
-    if os.getenv("PROXMOX_REPOS", True):
+    if envEnabled("PROXMOX_REPOS"):
         proxmoxJob()
 
-    
-    if os.getenv("DOCKER_REPOS", True):
+    if envEnabled("DOCKER_REPOS"):
         dockerJob()
 
-    
-    if os.getenv("DEBIAN_REPOS", True):
+    if envEnabled("DEBIAN_REPOS"):
         debianJob()
 
-    
-    if os.getenv("OPNSENSE_REPOS", True):
+    if envEnabled("OPNSENSE_REPOS"):
         opnsenseJob()

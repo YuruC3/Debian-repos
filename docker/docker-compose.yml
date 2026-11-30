@@ -10,7 +10,7 @@ services:
       - GITURLPROTO=https
       - GITURL=tea.shupogaki.org
       - GITREPOPATH=YuruC3/Repo-IP-lists.git
-      - GITEA_TOKEN=0938a2033324b987bbcb2976b56d147a9a00d8a2
+      - GITEA_TOKEN=CHANGE_ME rotated token, see issue #17
       - EXTRAREPOS=True
       - SECURITYREPOS=True
     restart: unless-stopped

@@ -56,9 +56,10 @@ class Momoid:
             return outList
         
         
-    def __ipv4ToPTR(ipString: Annotated[str, "a string with an IPv4 address"]):
+    def __ipv4ToPTR(self, ipString: Annotated[str, "a string with an IPv4 address"]):
+        # issue #16: referenced undefined 'ipa' (NameError) and lacked self
         arpa = "in-addr.arpa"
-        ipList = ipa.split(".")
+        ipList = ipString.split(".")
         ipList.reverse()
         outstr = ""
 
@@ -68,10 +69,9 @@ class Momoid:
 
         return outstr + arpa
    
-thing = Momoid("1.1.1.1", False)
-
-x = thing.recordA("shupogaki.org")
-
-print(x)
+if __name__ == "__main__":
+    thing = Momoid("1.1.1.1", False)
+    x = thing.recordA("shupogaki.org")
+    print(x)
 
 

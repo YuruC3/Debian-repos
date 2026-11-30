@@ -1,4 +1,4 @@
 beautifulsoup4==4.13.4
 requests==2.32.3
 schedule==1.2.2
-nslookup==1.8.1
+dnspython==2.7.0
